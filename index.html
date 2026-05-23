@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Калькулятор станции обезжелезивания | Подбор загрузки и фильтра | BYN</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 2rem 1rem;
+            color: #1a2c3e;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .calc-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f2b3d 0%, #1b4f6e 100%);
+            padding: 1.8rem 2rem;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero h1 span {
+            background: #ffcd3c;
+            color: #1a3e50;
+            font-size: 1rem;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .hero p {
+            margin-top: 8px;
+            opacity: 0.85;
+            font-size: 0.95rem;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .input-panel {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 1.6rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2edf2;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .input-group label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1f4e6e;
+            margin-bottom: 8px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 1.5px solid #cbdde6;
+            border-radius: 1.2rem;
+            background: white;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        .diameter-hint {
+            font-size: 0.75rem;
+            color: #5e7e97;
+            margin-top: 6px;
+            padding-left: 6px;
+        }
+
+        .price-block {
+            background: #ffffff;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-top: 1.8rem;
+            border: 1px dashed #b9d4e3;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .price-header {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #0f4b64;
+        }
+
+        .price-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .price-row input {
+            flex: 2;
+            padding: 10px 12px;
+            border-radius: 1rem;
+            border: 1px solid #cbdde6;
+        }
+
+        .price-row span {
+            flex: 1;
+            font-weight: 500;
+            background: #eef3f7;
+            padding: 10px 12px;
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .results-panel {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.6rem;
+            border: 1px solid #e2edf2;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-card {
+            margin-bottom: 1.8rem;
+        }
+
+        .result-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4d7c9b;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .result-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #133c51;
+            line-height: 1.2;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .result-unit {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #708da8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #e6f4ea;
+            color: #2e6b3e;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-left: 12px;
+        }
+
+        .warning-text {
+            background: #fff1e0;
+            padding: 12px;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            color: #b45f1b;
+            margin: 10px 0;
+            border-left: 4px solid #f4a261;
+        }
+
+        .gauge-container {
+            margin: 1.5rem 0 1rem;
+        }
+        .gauge-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0 5px;
+            margin-bottom: 6px;
+            color: #4a627a;
+        }
+        .gauge-track {
+            background: #e2eaf0;
+            border-radius: 20px;
+            height: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .gauge-fill {
+            background: linear-gradient(90deg, #2ba0c1, #0f6b8c);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .gauge-marker {
+            position: absolute;
+            top: -4px;
+            width: 18px;
+            height: 18px;
+            background: #ffcd3c;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+            transform: translateX(-50%);
+            transition: left 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            pointer-events: none;
+        }
+        .speed-range {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2c5a77;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: #e0edf3;
+        }
+
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .badge-info {
+            background: #eef2fa;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .media-desc {
+            font-size: 0.7rem;
+            color: #2c7a6e;
+            margin-top: 4px;
+            padding-left: 6px;
+        }
+
+        @media (max-width: 780px) {
+            .calc-grid {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+                padding: 1.2rem;
+            }
+            .hero h1 {
+                font-size: 1.5rem;
+            }
+            .result-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #5c7f96;
+        }
+        .currency-symbol {
+            font-weight: 600;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="calc-card">
+        <div class="hero">
+            <h1>
+                🚰 Калькулятор обезжелезивания
+                <span>Фильтр-станция</span>
+            </h1>
+            <p>Расчёт скорости фильтрации, объёма загрузки, обратной промывки и стоимости в белорусских рублях (BYN) · Для каталитических и ионообменных загрузок</p>
+        </div>
+        <div class="calc-grid">
+            <!-- Левая панель: ввод -->
+            <div class="input-panel">
+                <div class="input-group">
+                    <label>💧 Производительность <strong style="color:#226688;">(Q)</strong> <span>м³/ч</span></label>
+                    <input type="number" id="flowInput" step="0.1" value="1.8" placeholder="Например, 1.5">
+                </div>
+                <div class="input-group">
+                    <label>📏 Диаметр корпуса <strong>(D)</strong> <span style="color:#1f6392;">метры (м)</span></label>
+                    <input type="number" id="diameterMeters" step="0.025" value="0.356" placeholder="0.356 м (14 дюймов)">
+                    <div class="diameter-hint">ⓘ Типовые значения: 0.254 (10″), 0.305 (12″), 0.356 (14″), 0.406 (16″), 0.457 (18″), 0.533 (21″), 0.610 (24″) метра</div>
+                </div>
+                <div class="input-group">
+                    <label>⚙️ Тип загрузки (полный перечень)</label>
+                    <select id="mediaSelect">
+                        <option value="birm">Birm (каталитическая) — Fe/Mn при pH≥6.8</option>
+                        <option value="greensand">Greensand (марганцевая) — Fe/Mn/H₂S, регенерация KMnO₄</option>
+                        <option value="mgs">MGS (Manganese Greensand Plus) — усиленная</option>
+                        <option value="pyrolox">Pyrolox (диоксид марганца) — высокая нагрузка</option>
+                        <option value="mtm">MTM (гидроантрацит) — механо-каталитическая, лёгкая</option>
+                        <option value="sorbias">Sorbias™ (сорбционно-каталитическая) — удаление Fe, Mn, органика</option>
+                        <option value="quartz">Кварцевый песок (механическая фильтрация взвеси)</option>
+                        <option value="activated_carbon">Активированный уголь (хлор, органика, запахи)</option>
+                        <option value="cationite">Катионит Na-форма (умягчение + остаточное железо)</option>
+                        <option value="ecomix">Ecomix (комплексная: жёсткость, железо, аммоний)</option>
+                    </select>
+                    <div class="media-desc" id="mediaDescHelper">Каталитическое окисление железа и марганца</div>
+                </div>
+
+                <!-- Блок стоимости в белорусских рублях -->
+                <div class="price-block">
+                    <div class="price-header">
+                        💰 Калькулятор стоимости загрузки (BYN)
+                    </div>
+                    <div class="price-row">
+                        <input type="number" id="pricePerLiter" step="2" value="110" placeholder="Цена за литр (BYN)">
+                        <span id="totalCostDisplay">0 BYN</span>
+                    </div>
+                    <div class="price-row" style="margin-top: 8px;">
+                        <div class="badge-info" style="width:100%; text-align:center;">🇧🇾 Введите цену в белорусских рублях за 1 литр загрузки</div>
+                    </div>
+                </div>
+                <div class="price-block" style="background:#f6fafd;">
+                    <div class="price-header">📌 Рекомендации</div>
+                    <div class="flex-row">
+                        <div class="badge-info">Обратная промывка: 25-35 м/ч</div>
+                        <div class="badge-info">Гравий 10-15%</div>
+                        <div class="badge-info">Скорость фильтрации 5-12 м/ч</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель: результаты -->
+            <div class="results-panel" id="resultsPanel">
+                <div class="result-card">
+                    <div class="result-title">Площадь фильтрации</div>
+                    <div class="result-value"><span id="areaValue">0.000</span> <span class="result-unit">м²</span></div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">Рабочая скорость фильтрации</div>
+                    <div class="result-value"><span id="speedValue">0.0</span> <span class="result-unit">м/ч</span>
+                        <span id="speedStatusBadge" class="status-badge">—</span>
+                    </div>
+                    <div id="speedWarning" class="warning-text" style="display:none;"></div>
+                </div>
+
+                <!-- Адаптивная шкала с анимацией -->
+                <div class="gauge-container">
+                    <div class="gauge-labels">
+                        <span>🐢 Низкая (5 м/ч)</span>
+                        <span>✅ Оптимум (5-12)</span>
+                        <span>🐇 Высокая (12+ м/ч)</span>
+                    </div>
+                    <div class="gauge-track" id="gaugeTrack">
+                        <div class="gauge-fill" id="gaugeFill"></div>
+                        <div class="gauge-marker" id="gaugeMarker"></div>
+                    </div>
+                    <div class="speed-range">
+                        <span>5 м/ч</span>
+                        <span>8.5 м/ч</span>
+                        <span>12 м/ч</span>
+                        <span>>15 м/ч</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <div class="result-title">🧪 Объём загрузки</div>
+                    <div class="result-value"><span id="mediaVolume">0</span> <span class="result-unit">литров</span>
+                        <span id="mediaNameVol" style="font-size:0.8rem;">(Birm)</span>
+                    </div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">💨 Обратная промывка (расход)</div>
+                    <div class="result-value"><span id="backwashFlow">0.0</span> <span class="result-unit">м³/ч</span></div>
+                    <div style="font-size:0.75rem; color:#4f7e9b;">Минимальная скорость промывки: <span id="minBackwashSpeed">—</span> м/ч</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-title">🪨 Гравийная подложка (12%)</div>
+                    <div class="result-value"><span id="gravelVolume">0</span> <span class="result-unit">литров</span></div>
+                </div>
+                <hr>
+                <div class="result-card">
+                    <div class="result-title">⏱️ Техническая рекомендация</div>
+                    <div id="recoText" style="font-size:0.85rem; background:#eef2f7; padding:8px 12px; border-radius:16px;">Выберите параметры для расчёта</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        ⚡ Калькулятор для подбора станций обезжелезивания и водоподготовки. Сервисная скорость 5–12 м/ч — типовой диапазон для каталитических загрузок. <br> 
+        Расчёт стоимости в белорусских рублях (BYN). Для точного проектирования используйте паспортные данные производителя.
+    </footer>
+</div>
+
+<script>
+    // РАСШИРЕННАЯ БИБЛИОТЕКА ЗАГРУЗОК (все возможные типы)
+    const mediaLibrary = {
+        birm: {
+            name: "Birm",
+            minSpeed: 5, maxSpeed: 12, recHeight: 0.75, backwashMinSpeed: 25,
+            description: "Каталитическое окисление Fe/Mn, не требует регенерации, pH ≥ 6.8"
+        },
+        greensand: {
+            name: "Greensand",
+            minSpeed: 5, maxSpeed: 12, recHeight: 0.75, backwashMinSpeed: 30,
+            description: "Марганцевая загрузка, требует KMnO₄, эффективна при H₂S"
+        },
+        mgs: {
+            name: "MGS (Manganese Greensand)",
+            minSpeed: 5, maxSpeed: 12, recHeight: 0.8, backwashMinSpeed: 30,
+            description: "Улучшенная версия Greensand, повышенная окислительная способность"
+        },
+        pyrolox: {
+            name: "Pyrolox",
+            minSpeed: 6, maxSpeed: 12, recHeight: 0.7, backwashMinSpeed: 32,
+            description: "Природный диоксид марганца, высокая плотность, отлично удаляет Fe/Mn"
+        },
+        mtm: {
+            name: "MTM (Hydroanthracite)",
+            minSpeed: 6, maxSpeed: 14, recHeight: 0.7, backwashMinSpeed: 24,
+            description: "Лёгкая каталитическая загрузка, низкое гидравлическое сопротивление"
+        },
+        sorbias: {
+            name: "Sorbias™",
+            minSpeed: 5, maxSpeed: 12, recHeight: 0.8, backwashMinSpeed: 28,
+            description: "Сорбционно-каталитическая, удаление Fe, Mn, нефтепродуктов"
+        },
+        quartz: {
+            name: "Кварцевый песок",
+            minSpeed: 5, maxSpeed: 12, recHeight: 0.8, backwashMinSpeed: 25,
+            description: "Механическая фильтрация взвешенных частиц, защита последующих ступеней"
+        },
+        activated_carbon: {
+            name: "Активированный уголь",
+            minSpeed: 5, maxSpeed: 15, recHeight: 0.9, backwashMinSpeed: 12,
+            description: "Удаление хлора, органики, привкусов и запахов"
+        },
+        cationite: {
+            name: "Катионит Na-форма",
+            minSpeed: 10, maxSpeed: 35, recHeight: 0.8, backwashMinSpeed: 6,
+            description: "Умягчение (удаление солей жесткости), частичное удаление железа"
+        },
+        ecomix: {
+            name: "Ecomix (комплексная)",
+            minSpeed: 5, maxSpeed: 25, recHeight: 0.7, backwashMinSpeed: 10,
+            description: "Комплексная очистка: жёсткость, железо, органика, аммоний"
+        }
+    };
+    
+    // DOM элементы
+    const flowInput = document.getElementById('flowInput');
+    const diameterMeters = document.getElementById('diameterMeters');
+    const mediaSelect = document.getElementById('mediaSelect');
+    const pricePerLiter = document.getElementById('pricePerLiter');
+    const mediaDescHelper = document.getElementById('mediaDescHelper');
+    
+    // отображение
+    const areaSpan = document.getElementById('areaValue');
+    const speedSpan = document.getElementById('speedValue');
+    const speedStatusBadge = document.getElementById('speedStatusBadge');
+    const speedWarningDiv = document.getElementById('speedWarning');
+    const mediaVolumeSpan = document.getElementById('mediaVolume');
+    const mediaNameVolSpan = document.getElementById('mediaNameVol');
+    const backwashFlowSpan = document.getElementById('backwashFlow');
+    const minBackwashSpan = document.getElementById('minBackwashSpeed');
+    const gravelVolumeSpan = document.getElementById('gravelVolume');
+    const totalCostSpan = document.getElementById('totalCostDisplay');
+    const recoTextDiv = document.getElementById('recoText');
+    
+    // Gauge
+    const gaugeFill = document.getElementById('gaugeFill');
+    const gaugeMarker = document.getElementById('gaugeMarker');
+    const gaugeTrack = document.getElementById('gaugeTrack');
+    
+    function updateMediaDescription() {
+        const key = mediaSelect.value;
+        const media = mediaLibrary[key];
+        if (media) {
+            mediaDescHelper.innerText = media.description;
+        } else {
+            mediaDescHelper.innerText = "Выберите тип загрузки для подробностей";
+        }
+    }
+    
+    function updateGauge(speed_ms) {
+        let minRange = 0, maxRange = 20;
+        let clampedSpeed = Math.min(maxRange, Math.max(minRange, speed_ms));
+        let percent = (clampedSpeed - minRange) / (maxRange - minRange) * 100;
+        gaugeFill.style.width = `${percent}%`;
+        gaugeMarker.style.left = `calc(${percent}% )`;
+        if (speed_ms > 12) {
+            gaugeFill.style.background = "linear-gradient(90deg, #f4a261, #e76f51)";
+        } else if (speed_ms < 5) {
+            gaugeFill.style.background = "linear-gradient(90deg, #85b3c7, #5e9ac0)";
+        } else {
+            gaugeFill.style.background = "linear-gradient(90deg, #2ba0c1, #0f6b8c)";
+        }
+    }
+    
+    function calculateAll() {
+        // Чтение значений
+        let Q = parseFloat(flowInput.value);
+        if (isNaN(Q) || Q <= 0) Q = 0.5;
+        let D_m = parseFloat(diameterMeters.value);
+        if (isNaN(D_m) || D_m <= 0) D_m = 0.356;
+        // Ограничим разумный диапазон диаметра (0.1 - 1.5 м)
+        if (D_m < 0.1) D_m = 0.1;
+        if (D_m > 1.5) D_m = 1.5;
+        
+        const mediaKey = mediaSelect.value;
+        const media = mediaLibrary[mediaKey];
+        if (!media) return;
+        
+        // Площадь фильтрации (м²)
+        const area_m2 = Math.PI * Math.pow(D_m / 2, 2);
+        const speed_ms = Q / area_m2;
+        
+        // Проверка скорости + рекомендации
+        const isSpeedOk = (speed_ms >= media.minSpeed && speed_ms <= media.maxSpeed);
+        let warningMsg = "";
+        if (!isSpeedOk) {
+            if (speed_ms < media.minSpeed) {
+                warningMsg = `⚠️ Скорость ${speed_ms.toFixed(1)} м/ч ниже минимальной (${media.minSpeed} м/ч). Рекомендуется увеличить производительность или выбрать меньший диаметр.`;
+            } else {
+                warningMsg = `⚠️ Скорость ${speed_ms.toFixed(1)} м/ч превышает ${media.maxSpeed} м/ч! Контактное время недостаточно для ${media.name}. Рекомендуемая макс. производительность: ${(area_m2 * media.maxSpeed).toFixed(1)} м³/ч.`;
+            }
+        }
+        
+        // Объём загрузки (литры)
+        const mediaVolume_liters = area_m2 * media.recHeight * 1000;
+        const backwashFlow_m3h = area_m2 * media.backwashMinSpeed;
+        const gravel_liters = mediaVolume_liters * 0.12;
+        
+        // Обновление UI
+        areaSpan.innerText = area_m2.toFixed(4);
+        speedSpan.innerText = speed_ms.toFixed(1);
+        if (isSpeedOk) {
+            speedStatusBadge.innerText = "✅ норма";
+            speedStatusBadge.style.background = "#e0f2e9";
+            speedStatusBadge.style.color = "#1f6e43";
+            speedWarningDiv.style.display = "none";
+        } else {
+            speedStatusBadge.innerText = "⚠️ вне диапазона";
+            speedStatusBadge.style.background = "#ffe6dd";
+            speedStatusBadge.style.color = "#b45a2e";
+            speedWarningDiv.innerHTML = warningMsg;
+            speedWarningDiv.style.display = "block";
+        }
+        
+        mediaVolumeSpan.innerText = Math.round(mediaVolume_liters);
+        mediaNameVolSpan.innerText = `(${media.name})`;
+        backwashFlowSpan.innerText = backwashFlow_m3h.toFixed(2);
+        minBackwashSpan.innerText = media.backwashMinSpeed;
+        gravelVolumeSpan.innerText = Math.round(gravel_liters);
+        
+        // Стоимость в BYN
+        let priceLiter = parseFloat(pricePerLiter.value);
+        if (isNaN(priceLiter) || priceLiter < 0) priceLiter = 0;
+        const totalRub = mediaVolume_liters * priceLiter;
+        totalCostSpan.innerHTML = Math.round(totalRub).toLocaleString() + ' BYN';
+        
+        // Рекомендация
+        let extraReco = "";
+        if (speed_ms > media.maxSpeed) {
+            extraReco = " 🔄 Рекомендуем предварительную аэрацию, установку большего диаметра или двухступенчатую схему.";
+        } else if (speed_ms < media.minSpeed && Q > 0.2) {
+            extraReco = " 📉 Скорость низкая — возможно, диаметр избыточен, можно снизить капитальные затраты.";
+        } else {
+            extraReco = " ✅ Скорость в оптимальном диапазоне для эффективной очистки.";
+        }
+        recoTextDiv.innerHTML = `💡 ${media.description}. ${extraReco} Промывка обязательна при ΔP > 0.5 бар или раз в 5-7 дней. Время промывки ~12-15 мин.`;
+        
+        // Доп. предупреждение о расходе промывки
+        let existingWarn = document.getElementById('extraFlowWarn');
+        if (Q > 0) {
+            const backwashPercent = (backwashFlow_m3h / Q) * 100;
+            if (backwashPercent > 55) {
+                if (!existingWarn) {
+                    const warnDiv = document.createElement('div');
+                    warnDiv.id = 'extraFlowWarn';
+                    warnDiv.style.fontSize = '0.7rem';
+                    warnDiv.style.marginTop = '8px';
+                    warnDiv.style.padding = '8px';
+                    warnDiv.style.borderRadius = '12px';
+                    warnDiv.style.backgroundColor = '#fff1e0';
+                    warnDiv.style.color = '#c16e2a';
+                    warnDiv.innerHTML = `⚠️ Расход на обратную промывку (${backwashFlow_m3h.toFixed(1)} м³/ч) составляет ${Math.round(backwashPercent)}% от рабочего расхода. Убедитесь в достаточности пикового расхода воды.`;
+                    recoTextDiv.insertAdjacentElement('afterend', warnDiv);
+                } else {
+                    existingWarn.innerHTML = `⚠️ Расход на обратную промывку (${backwashFlow_m3h.toFixed(1)} м³/ч) составляет ${Math.round(backwashPercent)}% от рабочего расхода. Проверьте водоснабжение для промывки.`;
+                }
+            } else {
+                if (existingWarn) existingWarn.remove();
+            }
+        } else {
+            if (existingWarn) existingWarn.remove();
+        }
+        
+        updateGauge(speed_ms);
+    }
+    
+    function bindEvents() {
+        flowInput.addEventListener('input', calculateAll);
+        diameterMeters.addEventListener('input', calculateAll);
+        mediaSelect.addEventListener('change', () => {
+            updateMediaDescription();
+            calculateAll();
+        });
+        pricePerLiter.addEventListener('input', calculateAll);
+    }
+    
+    function init() {
+        bindEvents();
+        updateMediaDescription();
+        calculateAll();
+        window.addEventListener('resize', () => {
+            const speed = parseFloat(speedSpan.innerText);
+            if (!isNaN(speed)) updateGauge(speed);
+        });
+    }
+    
+    init();
+</script>
+</body>
+</html>
